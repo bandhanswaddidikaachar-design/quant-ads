@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "quant-ads",
+  "wave": "W3",
+  "role": "QuantAds — Consent-Aware Ad Exchange, Click-Fraud & Velocity Guard, and Audited Creator Payout Engine (ADR-011, ADR-023, ADR-031)",
+  "domains": [
+    "ads.quantrinity.in"
+  ],
+  "ports": {
+    "ads-exchange": 4320
+  },
+  "databases": [
+    "quant_ads"
+  ],
+  "natsPrefix": "quant.ads",
+  "mcpEndpoint": "/mcp",
+  "upstreams": [
+    {
+      "repo": "prebid/prebid-server",
+      "license": "Apache-2.0",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "apache/superset",
+      "license": "Apache-2.0",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "umami-software/umami",
+      "license": "MIT",
+      "pattern": "sidecar"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+QuantAds (quantrinitylab/quant-ads) — Third-Party Notices
+=========================================================
+
+Copyright 2026 Quantrinity Labs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It is built as a standalone repository, strictly outside quant-platform
+(ADR-031), and owns its ad-exchange runtime, sidecar manifests, and isolated
+database schema.
+
+Permissive Sidecar Upstreams
+----------------------------
+1. Prebid Server (prebid/prebid-server)
+   - License: Apache-2.0
+   - Role: Sidecar header-bidding & OpenRTB demand adapter container
+   - Repository: https://github.com/prebid/prebid-server
+
+2. Apache Superset (apache/superset)
+   - License: Apache-2.0
+   - Role: Sidecar read-only campaign & revenue BI reporting container
+   - Repository: https://github.com/apache/superset
+
+3. Umami (umami-software/umami)
+   - License: MIT
+   - Role: Sidecar privacy-first cookieless first-party analytics container
+   - Repository: https://github.com/umami-software/umami
+
+Runtime Dependencies (Zero External npm Packages — ADR-011)
+------------------------------------------------------------
+The services/ads-exchange service has ZERO runtime npm dependencies and runs
+strictly on Node.js 24 built-in modules:
+  - node:http (HTTP server)                     Node.js — MIT
+  - node:crypto (HMAC tokens, SHA-256, UUIDs)   Node.js — MIT
+  - node:sqlite (WAL exchange & ledger store)   Node.js — MIT
+  - node:fs, node:path, node:url                Node.js — MIT
+Node.js is Copyright Node.js contributors, licensed under the MIT License:
+https://github.com/nodejs/node/blob/main/LICENSE
+
+Consumed Spine Contracts (No Platform App Code Vendored)
+--------------------------------------------------------
+  - @quant/id-sdk      OIDC Authorization Code + PKCE (QuantID issuer)
+  - @quant/pay-sdk     QuantPay payout batch & webhook contract
+  - @quant/trust-sdk   IVT / risk score & sensitive-category enforcement
+  - @quant/events      NATS JetStream event envelopes (ads.*)
+
+License Posture
+---------------
+- 100% permissive OSS stack (Apache-2.0 / MIT / BSD-3-Clause / PostgreSQL).
+- Zero AGPL / GPL / SSPL / RSAL / BSL / EUPL code is linked, vendored,
+  containerized, or shipped in this repository.
+- Never holds or pools live funds inside quant-ads; payout batches settle
+  exclusively through QuantPay Core.

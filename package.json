@@ -1,0 +1,16 @@
+{
+  "name": "quant-ads",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QuantAds — Consent-Aware Ad Exchange, Click-Fraud Guard & Creator Monetization Payout Engine (ADR-011, ADR-031)",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node services/ads-exchange/src/index.mjs",
+    "test": "node --test services/ads-exchange/tests/ads-exchange.test.mjs",
+    "test:ads-exchange": "node --test services/ads-exchange/tests/ads-exchange.test.mjs"
+  }
+}

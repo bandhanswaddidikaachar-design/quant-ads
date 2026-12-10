@@ -1,0 +1,118 @@
+# QuantAds — Stage 1 Permissive Sidecar Stack
+# ============================================
+# License Compliance: 100% Permissive OSS only:
+#   - Prebid Server (Apache-2.0) : Header-bidding & OpenRTB demand adapter
+#   - Apache Superset (Apache-2.0): Read-only campaign & payout BI reporting
+#   - Umami (MIT)                 : Privacy-first cookieless first-party analytics
+#   - Postgres (PostgreSQL)       : Sidecar metadata store
+#   - Valkey (BSD-3-Clause)       : Sidecar cache (replaces banned Redis >= 7.4)
+#
+# ZERO AGPL / GPL / SSPL / RSAL / BSL images.
+
+name: quant-ads-sidecars
+
+services:
+  postgres:
+    image: postgres:17.2-alpine
+    container_name: quantads-postgres
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: ${QUANTADS_PG_USER:-quantads}
+      POSTGRES_PASSWORD: ${QUANTADS_PG_PASSWORD:-quantads_dev_only}
+      POSTGRES_DB: quant_ads_sidecars
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - quantads_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${QUANTADS_PG_USER:-quantads} -d quant_ads_sidecars"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quantads-net
+
+  valkey:
+    image: valkey/valkey:8.0.2-alpine
+    container_name: quantads-valkey
+    restart: unless-stopped
+    mem_limit: 96m
+    command:
+      - valkey-server
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+    ports:
+      - "127.0.0.1:6382:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - quantads-net
+
+  prebid-server:
+    image: prebid/prebid-server:v2.36.0
+    container_name: quantads-prebid-server
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      PBS_PORT: "8000"
+      PBS_HOST_URL: "https://ads.quantrinity.in"
+      PBS_GDPR_ENABLED: "true"
+      PBS_CCPA_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8090:8000"
+    networks:
+      - quantads-net
+
+  superset:
+    image: apache/superset:4.1.1
+    container_name: quantads-superset
+    restart: unless-stopped
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    environment:
+      SUPERSET_SECRET_KEY: ${QUANTADS_SUPERSET_SECRET:-dev_only_replace_via_openbao}
+      SQLALCHEMY_DATABASE_URI: "postgresql+psycopg2://${QUANTADS_PG_USER:-quantads}:${QUANTADS_PG_PASSWORD:-quantads_dev_only}@postgres:5432/quant_ads_sidecars"
+      REDIS_HOST: "valkey"
+      REDIS_PORT: "6379"
+      SUPERSET_LOAD_EXAMPLES: "no"
+    ports:
+      - "127.0.0.1:8091:8088"
+    networks:
+      - quantads-net
+
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-v2.15.1
+    container_name: quantads-umami
+    restart: unless-stopped
+    mem_limit: 256m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://${QUANTADS_PG_USER:-quantads}:${QUANTADS_PG_PASSWORD:-quantads_dev_only}@postgres:5432/quant_ads_sidecars"
+      DATABASE_TYPE: "postgresql"
+      APP_SECRET: ${QUANTADS_UMAMI_SECRET:-dev_only_replace_via_openbao}
+      DISABLE_TELEMETRY: "1"
+    ports:
+      - "127.0.0.1:8092:3000"
+    networks:
+      - quantads-net
+
+networks:
+  quantads-net:
+    driver: bridge
+
+volumes:
+  quantads_pg_data:
