@@ -7,7 +7,7 @@
     "ads.quantrinity.in"
   ],
   "ports": {
-    "ads-exchange": 4320
+    "ads-exchange": 4321
   },
   "databases": [
     "quant_ads"

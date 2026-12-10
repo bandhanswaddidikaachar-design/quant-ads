@@ -41,7 +41,7 @@ Built strictly outside `quant-platform` per **ADR-031**, licensed under **Apache
 # Run test suite (node --test)
 npm test
 
-# Start ads-exchange server (default http://127.0.0.1:4320)
+# Start ads-exchange server (default http://127.0.0.1:4321)
 npm start
 ```
 
@@ -49,7 +49,7 @@ npm start
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `QUANT_ADS_PORT` | `4320` | HTTP server port |
+| `QUANT_ADS_PORT` | `4321` | HTTP server port |
 | `QUANT_ADS_BIND` | `127.0.0.1` | Bind address |
 | `QUANT_ADS_DB_PATH` | `./data/quant-ads-exchange.sqlite` | SQLite WAL database path |
 | `QUANT_ADS_TOKEN_SECRET` | Ephemeral dev CSPRNG secret | HMAC-SHA256 signing key for impression/click tokens |
